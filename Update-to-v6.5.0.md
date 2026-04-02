@@ -1,4 +1,3 @@
-# Обновление с 6.4.0 на 6.5.0
 👷 Attention! This version is still under development.
 
 ## 1. Сделать резервные копии скриптов и базы данных

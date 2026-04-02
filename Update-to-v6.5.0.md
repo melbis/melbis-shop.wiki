@@ -1,4 +1,4 @@
-👷 Attention! This version is still under development.
+👷 Please note: This is a work in progress, so this guide may change.
 
 ## 1. Сделать резервные копии скриптов и базы данных
 

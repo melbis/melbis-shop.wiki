@@ -177,15 +177,15 @@ CREATE INDEX command ON {DBNICK}_oper (command);
 DROP INDEX key_code ON {DBNICK}_key_value;
 CREATE INDEX key_code ON {DBNICK}_key_value (key_code);
 DROP INDEX path ON {DBNICK}_user_file_version;
-CREATE INDEX path ON {DBNICK}_user_file_version (path);
+CREATE INDEX path ON {DBNICK}_user_file_version (path(250));
 DROP INDEX kind_key ON {DBNICK}_topic_alt;
 CREATE INDEX kind_key ON {DBNICK}_topic_alt (kind_key);
 DROP INDEX code_shop ON {DBNICK}_store;
-CREATE INDEX code_shop ON {DBNICK}_store (code_shop);
+CREATE INDEX code_shop ON {DBNICK}_store (code_shop(250));
 DROP INDEX code_prov ON {DBNICK}_store;
-CREATE INDEX code_prov ON {DBNICK}_store (code_prov);
+CREATE INDEX code_prov ON {DBNICK}_store (code_prov(250));
 DROP INDEX code_made ON {DBNICK}_store;
-CREATE INDEX code_made ON {DBNICK}_store (code_made);
+CREATE INDEX code_made ON {DBNICK}_store (code_made(250));
 
 ```
 

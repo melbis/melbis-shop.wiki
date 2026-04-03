@@ -33,4 +33,4 @@
 - для отлавливания ошибок разместить в корень сайта пустой файл error.save, в этом случае будет вестись журнал ошибок в двух файлах в корне сайта: _error_back.log и _error_front.log. Важно! Не забудьте закрыть к ним доступ в файле .htaccess!
 - изменить в скриптах index.php и lazy.php:
   -  удалить строку require_once('config.php');
-  -  удалить переменную $gSession (доступ к переменным сессии теперь через Parser), оставить просто $gParser->DefineSession(DB_USER_NAME.'_MELBIS_SHOP');
+  -  удалить переменную $gSession (доступ к переменным сессии теперь через Parser), оставить просто $gParser->DefineSession(DB_USER_NAME.'_MELBIS_SHOP'); Переписать соответствующие свои скрипты.

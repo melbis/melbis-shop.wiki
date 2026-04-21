@@ -17,7 +17,7 @@
 - Изменить названия констант, теперь они начинаются с префикса **MELBIS_**
 - Удалить константы: **MELBIS_VERSION_CACHE** и **MELBIS_OBFUSCATE_URL**
 - Переименовать **SHOP_CHARSET** в **MELBIS_CHARSET**
-- Добавить константы: **MELBIS_PATH** (/), **MELBIS_CACHE** (True), **MELBIS_BUILD** (1)
+- Добавить константы: **MELBIS_ROOT** (/), **MELBIS_CACHE** (True), **MELBIS_BUILD** (1)
 
 ## 5. Запустить клиентское приложение и выполнить
 
@@ -40,8 +40,14 @@
 - изменить в скрипте **index.php**:
   - удалить строку **require_once('config.php')**;
   - удалить переменную **$gSession** (доступ к переменным сессии теперь через Parser), оставить просто **$gParser->DefineSession('MELBIS_SHOP');** Переписать соответствующие свои скрипты.
-  - изменить порядок переменных парсера согласно нового стиля: **$gParser->Parse($entry_point, $entry_param);**
+  - изменить порядок переменных парсера согласно нового стиля: **$gParser->Run($entry_point, $entry_param);**
   - удалить старый метод для lazy-скриптов: **$gParser->ParseLazy()**
   - изменить новый вызов классов с учетом namespace:
     - $gDb = new \Melbis\MelbisShop\MySql('MELBIS_INC_halt');
     - $gParser = new \Melbis\MelbisShop\Parser('MELBIS_INC_halt', $gDb);
+  - обратить внимание на новые методы парсера установки языка и группы шаблонов: **$gParser->LanguageSet**  и  **$gParser->TemplateSet**
+  - изменить старые и обновить новые системные ключи в шаблонах: **{LANG}, {ROOT}, {BUILD}, {TEMPLATE}, {TIME_ZONE}, {PHPSESSID} => {PHP_SESS_ID},{LASTMODIFY} => {LAST_MODIFY}**
+  - при необходимости установить новые параметры модулей для системы кеширования **Trick** и **Smart**
+  - включить автоматическую очистку кеша добавив **$gParser->CacheClearAuto()** или рекомендуется добавить крон-скрипт с очисткой кеша по расписанию, используя методы: **$gParser->CacheSmartReset(), $gParser->CacheBaseClear(), $gParser->CacheTrickClear()**
+  - заменить название процедуры сброса кеша модуля: **$gParser->ResetModuleCache()** на **$gParser->UnitCacheReset()**
+  

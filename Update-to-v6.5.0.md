@@ -46,6 +46,7 @@
     - $gDb = new \Melbis\MelbisShop\MySql('MELBIS_INC_halt');
     - $gParser = new \Melbis\MelbisShop\Parser('MELBIS_INC_halt', $gDb);
   - обратить внимание на новые методы парсера установки языка и группы шаблонов: **$gParser->LanguageSet**  и  **$gParser->TemplateSet**
+- убрать глобальные переменные на константы: $gSitePath = MELBIS_PATH, $gUseCache = MELBIS_CACHE, $gTemplate = MELBIS_TEMPLATE, $gBuild = MELBIS_BUILD
 - изменить старые и обновить новые системные ключи в шаблонах: **{LANG}, {ROOT}, {BUILD}, {TEMPLATE}, {TIME_ZONE}, {PHPSESSID} => {PHP_SESS_ID},{LASTMODIFY} => {LAST_MODIFY}**
 - при необходимости установить новые параметры модулей для системы кеширования **Trick** и **Smart**
 - включить автоматическую очистку кеша добавив **$gParser->CacheClearAuto()** или рекомендуется добавить крон-скрипт с очисткой кеша по расписанию, используя методы: **$gParser->CacheSmartReset(), $gParser->CacheBaseClear(), $gParser->CacheTrickClear()**

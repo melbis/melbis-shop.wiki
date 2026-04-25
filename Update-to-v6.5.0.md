@@ -71,15 +71,17 @@ $gDb->Connect(__FILE__, __LINE__);
 $gParser = new \Melbis\MelbisShop\Parser('MELBIS_INC_halt', $gDb);
 
 
-$command = "SHOW TABLES";
+$command = "SHOW TABLE STATUS";
 $store = $gParser->SqlSelect(__LINE__, $command);
 foreach ($store as $row)
 {
-    $table = array_values($row)[0];    
+    if ( $row['Engine'] != 'MyISAM' ) continue;
+    
+    $table = $row['Name'];    
     if ( strpos($table, MELBIS_DB_NICK) === 0 ) 
     {    
         $table = substr($table, strlen(MELBIS_DB_NICK)); 
-        $command = "ALTER TABLE {DBNICK}_$table ENGINE = InnoDB";
+        $command = "ALTER TABLE {DBNICK}$table ENGINE = InnoDB";
         $gParser->SqlQuery(__LINE__, $command);
     }    
 }

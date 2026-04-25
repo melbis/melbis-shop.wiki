@@ -46,9 +46,42 @@
     - $gDb = new \Melbis\MelbisShop\MySql('MELBIS_INC_halt');
     - $gParser = new \Melbis\MelbisShop\Parser('MELBIS_INC_halt', $gDb);
   - обратить внимание на новые методы парсера установки языка и группы шаблонов: **$gParser->LanguageSet**  и  **$gParser->TemplateSet**
-- убрать глобальные переменные на константы: $gSitePath = MELBIS_PATH, $gUseCache = MELBIS_CACHE, $gTemplate = MELBIS_TEMPLATE, $gBuild = MELBIS_BUILD
+- убрать глобальные переменные, они заменены на константы: $gSitePath = MELBIS_PATH, $gUseCache = MELBIS_CACHE, $gTemplate = MELBIS_TEMPLATE, $gBuild = MELBIS_BUILD
 - изменить старые и обновить новые системные ключи в шаблонах: **{LANG}, {ROOT}, {BUILD}, {TEMPLATE}, {TIME_ZONE}, {PHPSESSID} => {PHP_SESS_ID},{LASTMODIFY} => {LAST_MODIFY}**
 - при необходимости установить новые параметры модулей для системы кеширования **Trick** и **Smart**
 - включить автоматическую очистку кеша добавив **$gParser->CacheClearAuto()** или рекомендуется добавить крон-скрипт с очисткой кеша по расписанию, используя методы: **$gParser->CacheSmartReset(), $gParser->CacheBaseClear(), $gParser->CacheTrickClear()**
 - заменить название процедуры сброса кеша модуля: **$gParser->ResetModuleCache()** на **$gParser->UnitCacheReset()**
-  
+- заменить параметры вызова методов парсера для работы с блокировками таблиц: **$gParser->SqlTableUnlock($mLine, $mTables)** и **$gParser->SqlTableLock($mLine, $mTables)**. Теперь необходимо указывать строку вызова, а также имя таблиц с четом префикса {DBNICK}
+- обратить внимание на новую систему кешированию, когда время изменения таблиц фиксируются в APCu памяти:
+   - если Вы не используете готовый docker-контейнер Melbis Shop, то проверьте, что у Вас установлено PHP расширение APCu. Причем обратите внимание, что сам PHP должен работать как модуль Apache или FPM, иначе данные буду теряться.
+   - Вы можете скачать скрипт от разработчиков PHP для контроля и мониторинга APCu: https://github.com/krakjoe/apcu/blob/master/apc.php
+   - при работе программы Melbis Shop с таблицами сервера время изменения таблиц фиксируется автоматически
+   - при вызове методов парсера: $gParser->SqlUpdate(), $gParser->SqlInsert() и $gParser->SqlDelete() изменения таблиц фиксируются автоматически
+   - если Вы производите изменение данных в сложных запросах через метод $gParser->SqlQuery, то эти изменения необходимо зафиксировать через вызов метода $gParser->SqlTableChange($mLine, $mTables, $mCheckAffect = false), последний параметр делает предварительную проверку на то, что данные были действительно изменены.
+- рекомендуется перевести таблицы на формат хранения данных InnoDB, это можно сделать автоматически через скрипт, например:
+```
+// Require
+require_once('units/melbis_inc.php');
+
+// Connect to DataBase 
+$gDb = new \Melbis\MelbisShop\MySql('MELBIS_INC_halt');
+$gDb->Connect(__FILE__, __LINE__);
+
+// Create Parser
+$gParser = new \Melbis\MelbisShop\Parser('MELBIS_INC_halt', $gDb);
+
+
+$command = "SHOW TABLES";
+$store = $gParser->SqlSelect(__LINE__, $command);
+foreach ($store as $row)
+{
+    $table = array_values($row)[0];    
+    if ( strpos($table, MELBIS_DB_NICK) === 0 ) 
+    {    
+        $table = substr($table, strlen(MELBIS_DB_NICK)); 
+        $command = "ALTER TABLE {DBNICK}_$table ENGINE = InnoDB";
+        $gParser->SqlQuery(__LINE__, $command);
+    }    
+}
+```
+- если Вы перевели таблицы в формат InnoDB, то Вам доступны методы парсера для работы с транзакциями: SqlBegin, SqlCommit, SqlRollback, SqlTransactionActive  

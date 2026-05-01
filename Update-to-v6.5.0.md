@@ -30,6 +30,30 @@
  - Инсталляция
     - **ДОБАВИТЬ** Установка языка настроек **SERVER_SET_LANG**
 
+### Зайти в "Среда разработки" и выполнить SQL-команды
+```
+ALTER TABLE {DBNICK}_store_comment_block ADD COLUMN from_ip6 CHAR(45) DEFAULT NULL AFTER from_ip, ADD COLUMN to_ip6 CHAR(45) DEFAULT NULL AFTER to_ip
+UPDATE {DBNICK}_store_comment_block SET from_ip6 = INET_NTOA(from_ip), to_ip6 = INET_NTOA(to_ip)
+ALTER TABLE {DBNICK}_store_comment_block DROP COLUMN from_ip, DROP COLUMN to_ip, CHANGE COLUMN from_ip6 from_ip CHAR(45) NOT NULL DEFAULT '', CHANGE COLUMN to_ip6 to_ip CHAR(45) NOT NULL DEFAULT '';
+ALTER TABLE {DBNICK}_user_log ADD COLUMN user_ip6 CHAR(45) DEFAULT NULL AFTER user_ip
+UPDATE {DBNICK}_user_log  SET user_ip6 = INET_NTOA(user_ip)
+ALTER TABLE {DBNICK}_user_log DROP COLUMN user_ip, CHANGE COLUMN user_ip6 user_ip CHAR(45) NOT NULL DEFAULT ''
+ALTER TABLE {DBNICK}_store_comment ADD COLUMN user_ip6 CHAR(45) DEFAULT NULL AFTER user_ip
+UPDATE {DBNICK}_store_comment SET user_ip6 = INET_NTOA(user_ip)
+ALTER TABLE {DBNICK}_store_comment DROP COLUMN user_ip, CHANGE COLUMN user_ip6 user_ip CHAR(45) NOT NULL DEFAULT ''
+ALTER TABLE {DBNICK}_store_comment_vote ADD COLUMN user_ip6 CHAR(45) DEFAULT NULL AFTER user_ip
+UPDATE {DBNICK}_store_comment_vote SET user_ip6 = INET_NTOA(user_ip)
+ALTER TABLE {DBNICK}_store_comment_vote DROP COLUMN user_ip, CHANGE COLUMN user_ip6 user_ip CHAR(45) NOT NULL DEFAULT ''
+
+ALTER TABLE {DBNICK}_trans_origin ADD is_update TINYINT UNSIGNED DEFAULT '0' NOT NULL AFTER is_active
+
+CREATE TABLE {DBNICK}_tmp_trans_origin ( id INT UNSIGNED DEFAULT '0' NOT NULL, user_id INT UNSIGNED DEFAULT NULL, UNIQUE (user_id, id) ) ENGINE = {ENGINE} DEFAULT CHARSET={CHARSET};
+
+ALTER TABLE {DBNICK}_oper ADD load_max_1 DECIMAL(10,2) DEFAULT '0' NOT NULL AFTER allow_to;
+ALTER TABLE {DBNICK}_oper ADD load_max_5 DECIMAL(10,2) DEFAULT '0' NOT NULL AFTER load_max_1;
+ALTER TABLE {DBNICK}_oper ADD load_max_15 DECIMAL(10,2) DEFAULT '0' NOT NULL AFTER load_max_5;
+```
+
 ### Зайти в "Среда разработки" и внести изменения:
 - рекомендуется обновить стандартные и демонстрационные скрипты-модули: **melbis_inc.php, melbis_inc_auth.php, melbis_inc_std.php** и т.д.
 - заменить в своих скриптах глобальные переменные **$gGet, $gPost, $gFiles, $gServer на  $_GET, $_POST, $_FILES, $_SERVER**. 
@@ -87,3 +111,6 @@ foreach ($store as $row)
 }
 ```
 - если Вы перевели таблицы в формат InnoDB, то Вам доступны методы парсера для работы с транзакциями: SqlBegin, SqlCommit, SqlRollback, SqlTransactionActive  
+- если Вы используете наш класс Xml, то в нем изменился порядок параметров: Xml($mFile, $mShopCharset = MELBIS_CHARSET, $mXMLCharset = 'UTF-8', $mPutTitle = true, $mStandAlone = false)
+- теперь используется текстовое поле для хранения ipv6, проверьте код, если надо то уберите INET_NTOA, INET_NTOA, ip2long, long2ip
+- мультиязычность добавлено поле is_update, при желании его можно использовать для обновления перевода вместо crc 

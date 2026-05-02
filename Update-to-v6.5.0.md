@@ -19,18 +19,8 @@
 - Переименовать **SHOP_CHARSET** в **MELBIS_CHARSET**
 - Добавить константы: **MELBIS_ROOT** (/), **MELBIS_CACHE** (True), **MELBIS_BUILD** (1), **MELBIS_ENGINE** (MyISAM), **MELBIS_ENGINE_TEMP** (Memory)
 
-## 5. Запустить клиентское приложение и выполнить
+## 5. Подключиться к БД и выполнить SQL-команды
 
-### Система/Пользователи -> Операции и права доступа
-- Проектирование
-  -  Среда разработки
-    -  Работа с файлами
-       - **ИЗМЕНИТЬ** Загрузить перечень **SCRIPTS_TREE_LOAD**  
-       - **ДОБАВИТЬ** Обновить структурные данные **SCRIPTS_STRUCTURE_REFRESH**
- - Инсталляция
-    - **ДОБАВИТЬ** Установка языка настроек **SERVER_SET_LANG**
-
-### Зайти в "Среда разработки" и выполнить SQL-команды
 ```
 ALTER TABLE {DBNICK}_store_comment_block ADD COLUMN from_ip6 CHAR(45) DEFAULT NULL AFTER from_ip, ADD COLUMN to_ip6 CHAR(45) DEFAULT NULL AFTER to_ip
 UPDATE {DBNICK}_store_comment_block SET from_ip6 = INET_NTOA(from_ip), to_ip6 = INET_NTOA(to_ip)
@@ -53,6 +43,17 @@ ALTER TABLE {DBNICK}_oper ADD load_max_1 DECIMAL(10,2) DEFAULT '0' NOT NULL AFTE
 ALTER TABLE {DBNICK}_oper ADD load_max_5 DECIMAL(10,2) DEFAULT '0' NOT NULL AFTER load_max_1;
 ALTER TABLE {DBNICK}_oper ADD load_max_15 DECIMAL(10,2) DEFAULT '0' NOT NULL AFTER load_max_5;
 ```
+
+## 6. Запустить клиентское приложение и выполнить
+
+### Система/Пользователи -> Операции и права доступа
+- Проектирование
+  -  Среда разработки
+    -  Работа с файлами
+       - **ИЗМЕНИТЬ** Загрузить перечень **SCRIPTS_TREE_LOAD**  
+       - **ДОБАВИТЬ** Обновить структурные данные **SCRIPTS_STRUCTURE_REFRESH**
+ - Инсталляция
+    - **ДОБАВИТЬ** Установка языка настроек **SERVER_SET_LANG**
 
 ### Зайти в "Среда разработки" и внести изменения:
 - рекомендуется обновить стандартные и демонстрационные скрипты-модули: **melbis_inc.php, melbis_inc_auth.php, melbis_inc_std.php** и т.д.

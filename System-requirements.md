@@ -31,6 +31,6 @@ The Melbis Shop 6 program complex consists of two parts: a client application an
 * `upload_max_filesize = 100M`
 * `date.timezone = "UTC"`
 * `apc.enabled = 1`
-* `apc.shm_size = 128M`
+* `apc.shm_size = 32M`
 * `apc.enable_cli = 1`
 * It is desirable to have automatic backup of your account.

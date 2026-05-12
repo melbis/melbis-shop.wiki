@@ -1,3 +1,5 @@
+Russian version here: https://github.com/melbis/melbis-shop/wiki/Update-to-v6.5.0/e1f30e763925c2d7f84b6fcc6bdb6c587e9135eb
+
 ## 1. Backup Scripts and Database
 
 Ensure you have complete backups of your current scripts and database before proceeding.

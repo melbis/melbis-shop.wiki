@@ -1,110 +1,169 @@
-👷 **Please note**: This is a work in progress, so this guide may change.
+## 1. Backup Scripts and Database
 
-## 1. Сделать резервные копии скриптов и базы данных
+Ensure you have complete backups of your current scripts and database before proceeding.
 
-## 2. Скачать и установить новое клиентское приложение
+## 2. Install the New Client Application
 
-## 3. Обновить скрипты серверной части:
+Download and install the latest version of the client application.
 
-### Обновление докер-контейнера
-- Если используете докер контейнер, то просто скачиваете образ и перезапускаете контейнер.
+## 3. Update Server-Side Scripts
 
-### Обновление скриптов вручную
-- Скачиваете скрипты и делаете перезапись папки **core**
+* **Docker Setup:** If using a Docker container, pull the latest image and restart the container.
+* **Manual Setup:** Download the updated scripts and overwrite the `core` folder on your server.
 
-## 4. Обновить файлы на сервере
-- Перенести базовые константы из скрипта **config.php** в файл **config.json**. Важно! не забудьте закрыть доступ к файлу **config.json** в файле **.htaccess**.
-- Изменить названия констант, теперь они начинаются с префикса **MELBIS_**
-- Удалить константы: **MELBIS_VERSION_CACHE** и **MELBIS_OBFUSCATE_URL**
-- Переименовать **SHOP_CHARSET** в **MELBIS_CHARSET**
-- Добавить константы: **MELBIS_ROOT** (/), **MELBIS_CACHE** (True), **MELBIS_BUILD** (1), **MELBIS_ENGINE** (MyISAM), **MELBIS_ENGINE_TEMP** (Memory)
+## 4. Update Server Configurations
 
-## 5. Подключиться к БД и выполнить SQL-команды
+* Migrate base constants from the `config.php` script to the `config.json` file.
+* **CRITICAL:** Do not forget to restrict access to `config.json` in your `.htaccess` file.
 
-```
-ALTER TABLE {DBNICK}_store_comment_block ADD COLUMN from_ip6 CHAR(45) DEFAULT NULL AFTER from_ip, ADD COLUMN to_ip6 CHAR(45) DEFAULT NULL AFTER to_ip
-UPDATE {DBNICK}_store_comment_block SET from_ip6 = INET_NTOA(from_ip), to_ip6 = INET_NTOA(to_ip)
+
+* Update constant names to use the new `MELBIS_` prefix.
+* **Remove constants:** `MELBIS_VERSION_CACHE` and `MELBIS_OBFUSCATE_URL`.
+* **Rename constant:** `SHOP_CHARSET` to `MELBIS_CHARSET`.
+* **Add new constants:**
+* `MELBIS_ROOT` (`/`)
+* `MELBIS_CACHE` (`True`)
+* `MELBIS_BUILD` (`1`)
+* `MELBIS_ENGINE` (`MyISAM`)
+* `MELBIS_ENGINE_TEMP` (`Memory`)
+
+
+
+## 5. Execute Database Migrations
+
+Connect to your database and run the following SQL commands:
+
+```sql
+ALTER TABLE {DBNICK}_store_comment_block ADD COLUMN from_ip6 CHAR(45) DEFAULT NULL AFTER from_ip, ADD COLUMN to_ip6 CHAR(45) DEFAULT NULL AFTER to_ip;
+UPDATE {DBNICK}_store_comment_block SET from_ip6 = INET_NTOA(from_ip), to_ip6 = INET_NTOA(to_ip);
 ALTER TABLE {DBNICK}_store_comment_block DROP COLUMN from_ip, DROP COLUMN to_ip, CHANGE COLUMN from_ip6 from_ip CHAR(45) NOT NULL DEFAULT '', CHANGE COLUMN to_ip6 to_ip CHAR(45) NOT NULL DEFAULT '';
-ALTER TABLE {DBNICK}_user_log ADD COLUMN user_ip6 CHAR(45) DEFAULT NULL AFTER user_ip
-UPDATE {DBNICK}_user_log  SET user_ip6 = INET_NTOA(user_ip)
-ALTER TABLE {DBNICK}_user_log DROP COLUMN user_ip, CHANGE COLUMN user_ip6 user_ip CHAR(45) NOT NULL DEFAULT ''
-ALTER TABLE {DBNICK}_store_comment ADD COLUMN user_ip6 CHAR(45) DEFAULT NULL AFTER user_ip
-UPDATE {DBNICK}_store_comment SET user_ip6 = INET_NTOA(user_ip)
-ALTER TABLE {DBNICK}_store_comment DROP COLUMN user_ip, CHANGE COLUMN user_ip6 user_ip CHAR(45) NOT NULL DEFAULT ''
-ALTER TABLE {DBNICK}_store_comment_vote ADD COLUMN user_ip6 CHAR(45) DEFAULT NULL AFTER user_ip
-UPDATE {DBNICK}_store_comment_vote SET user_ip6 = INET_NTOA(user_ip)
-ALTER TABLE {DBNICK}_store_comment_vote DROP COLUMN user_ip, CHANGE COLUMN user_ip6 user_ip CHAR(45) NOT NULL DEFAULT ''
 
-ALTER TABLE {DBNICK}_trans_origin ADD is_update TINYINT UNSIGNED DEFAULT '0' NOT NULL AFTER is_active
+ALTER TABLE {DBNICK}_user_log ADD COLUMN user_ip6 CHAR(45) DEFAULT NULL AFTER user_ip;
+UPDATE {DBNICK}_user_log SET user_ip6 = INET_NTOA(user_ip);
+ALTER TABLE {DBNICK}_user_log DROP COLUMN user_ip, CHANGE COLUMN user_ip6 user_ip CHAR(45) NOT NULL DEFAULT '';
 
-CREATE TABLE {DBNICK}_tmp_trans_origin ( id INT UNSIGNED DEFAULT '0' NOT NULL, user_id INT UNSIGNED DEFAULT NULL, UNIQUE (user_id, id) ) ENGINE = {ENGINE} DEFAULT CHARSET={CHARSET};
+ALTER TABLE {DBNICK}_store_comment ADD COLUMN user_ip6 CHAR(45) DEFAULT NULL AFTER user_ip;
+UPDATE {DBNICK}_store_comment SET user_ip6 = INET_NTOA(user_ip);
+ALTER TABLE {DBNICK}_store_comment DROP COLUMN user_ip, CHANGE COLUMN user_ip6 user_ip CHAR(45) NOT NULL DEFAULT '';
+
+ALTER TABLE {DBNICK}_store_comment_vote ADD COLUMN user_ip6 CHAR(45) DEFAULT NULL AFTER user_ip;
+UPDATE {DBNICK}_store_comment_vote SET user_ip6 = INET_NTOA(user_ip);
+ALTER TABLE {DBNICK}_store_comment_vote DROP COLUMN user_ip, CHANGE COLUMN user_ip6 user_ip CHAR(45) NOT NULL DEFAULT '';
+
+ALTER TABLE {DBNICK}_trans_origin ADD is_update TINYINT UNSIGNED DEFAULT '0' NOT NULL AFTER is_active;
+
+CREATE TABLE {DBNICK}_tmp_trans_origin (
+    id INT UNSIGNED DEFAULT '0' NOT NULL,
+    user_id INT UNSIGNED DEFAULT NULL,
+    UNIQUE (user_id, id)
+) ENGINE = {ENGINE} DEFAULT CHARSET={CHARSET};
 
 ALTER TABLE {DBNICK}_oper ADD load_max_1 DECIMAL(10,2) DEFAULT '0' NOT NULL AFTER allow_to;
 ALTER TABLE {DBNICK}_oper ADD load_max_5 DECIMAL(10,2) DEFAULT '0' NOT NULL AFTER load_max_1;
 ALTER TABLE {DBNICK}_oper ADD load_max_15 DECIMAL(10,2) DEFAULT '0' NOT NULL AFTER load_max_5;
+
 ```
 
-## 6. Запустить клиентское приложение и выполнить
+## 6. Update Client Application Settings
 
-### Система/Пользователи -> Операции и права доступа
-- Проектирование
-  -  Среда разработки
-    -  Работа с файлами
-       - **ИЗМЕНИТЬ** Загрузить перечень **SCRIPTS_TREE_LOAD**  
-       - **ДОБАВИТЬ** Обновить структурные данные **SCRIPTS_STRUCTURE_REFRESH**
- - Инсталляция
-    - **ДОБАВИТЬ** Установка языка настроек **SERVER_SET_LANG**
+Launch the client application and update the following permissions under **System/Users -> Operations and Permissions** (Система/Пользователи -> Операции и права доступа):
 
-### Зайти в "Среда разработки" и внести изменения:
-- рекомендуется обновить стандартные и демонстрационные скрипты-модули: **melbis.php, melbis_inc_logic.php** и т.д.
-- заменить в своих скриптах глобальные переменные **$gGet, $gPost, $gFiles, $gServer на  $_GET, $_POST, $_FILES, $_SERVER**. 
-- заменить в своих скрипта новые названия констант конфигурации. 
-- заменить в своих скриптах **MELBIS_INC** на require_once
-- для отлавливания ошибок разместить в корень сайта пустой файл error.save, в этом случае будет вестись журнал ошибок в двух файлах в корне сайта: **_error_back.log** и **_error_front.log**. Важно! Не забудьте закрыть к ним доступ в файле **.htaccess**!
-- скрипт **lazy.php** можно удалить теперь можно использовать единую точку входа - скрипт **index.php**
-- изменить в скрипте **index.php**:
-  - удалить строку **require_once('config.php')**;
-  - теперь вызов парсера осуществляется через MELBIS()-> , это функция определяется в melbis.php, но Вы можете по-прежнему использовать в скриптах глобальную переменную $gParser определяя ее в своих скриптах самостоятельно.
-  - обратить внимание, что теперь вызов модулей калькуляции и создания заказа осуществляется с дополнительной переменной UserID, например: MELBIS_INC_LOGIC_order_calc($mUserId, $mVersion), MELBIS_INC_LOGIC_order_edit($mUserId, $mVersion), раньше это поле передавалось в $mVersion['user_id'], сейчас там сохраняется ID пользователя передаваемой версии заказа.
-  - удалить переменную **$gSession** (доступ к переменным сессии теперь через Parser), оставить просто **MELBIS()->DefineSession('MELBIS_SHOP');** Переписать соответствующие свои скрипты.
-  - изменить порядок переменных парсера согласно нового стиля: **MELBIS()->Run($entry_point, $entry_param);**
-  - удалить старый метод для lazy-скриптов: **MELBIS()->ParseLazy()**
-  - обратить внимание на новый вызов классов с учетом namespace:
-    - $gDb = new \Melbis\MelbisShop\MySql('MELBIS_halt');
-    - $gParser = new \Melbis\MelbisShop\Parser('MELBIS_halt', $gDb);
-  - обратить внимание на новые методы парсера установки языка и группы шаблонов: **MELBIS()->LanguageSet**  и  **MELBIS()->TemplateSet**
-- убрать глобальные переменные, они заменены на константы: $gSitePath = MELBIS_PATH, $gUseCache = MELBIS_CACHE, $gTemplate = MELBIS_TEMPLATE, $gBuild = MELBIS_BUILD
-- изменить старые и обновить новые системные ключи в шаблонах: **{LANG}, {ROOT}, {BUILD}, {TEMPLATE}, {TIME_ZONE}, {PHPSESSID} => {PHP_SESS_ID},{LASTMODIFY} => {LAST_MODIFY}**
-- при необходимости установить новые параметры модулей для системы кеширования **Trick** и **Smart**
-- включить автоматическую очистку кеша добавив **MELBIS()->CacheClearAuto()** или рекомендуется добавить крон-скрипт с очисткой кеша по расписанию, используя методы: **MELBIS()->CacheSmartReset(), MELBIS()->CacheBaseClear(), MELBIS()->CacheTrickClear()**
-- заменить название процедуры сброса кеша модуля: **MELBIS()->ResetModuleCache()** на **MELBIS()->UnitCacheReset()**
-- заменить параметры вызова методов парсера для работы с блокировками таблиц: **MELBIS()->SqlTableUnlock($mLine, $mTables)** и **MELBIS()->SqlTableLock($mLine, $mTables)**. Теперь необходимо указывать строку вызова, а также имя таблиц с четом префикса {DBNICK}
-- обратить внимание на новую систему кешированию, когда время изменения таблиц фиксируются в APCu памяти:
-   - если Вы не используете готовый docker-контейнер Melbis Shop, то проверьте, что у Вас установлено PHP расширение APCu. Причем обратите внимание, что сам PHP должен работать как модуль Apache или FPM, иначе данные буду теряться.
-   - Вы можете скачать скрипт от разработчиков PHP для контроля и мониторинга APCu: https://github.com/krakjoe/apcu/blob/master/apc.php
-   - при работе программы Melbis Shop с таблицами сервера время изменения таблиц фиксируется автоматически
-   - при вызове методов парсера: MELBIS()->SqlUpdate(), MELBIS()->SqlInsert() и MELBIS()->SqlDelete() изменения таблиц фиксируются автоматически
-   - если Вы производите изменение данных в сложных запросах через метод MELBIS()->SqlQuery, то эти изменения необходимо зафиксировать через вызов метода MELBIS()->SqlTableChange($mLine, $mTables, $mCheckAffect = false), последний параметр делает предварительную проверку на то, что данные были действительно изменены.
-- если захотите Вы можете перевести таблицы на формат хранения данных InnoDB, это можно сделать автоматически через скрипт, например:
-```
-// Require
+### Design -> Development Environment -> File Management
+
+* **EDIT:** Load list (`SCRIPTS_TREE_LOAD`).
+* **ADD:** Update structural data (`SCRIPTS_STRUCTURE_REFRESH`).
+
+### Installation
+
+* **ADD:** Setup settings language (`SERVER_SET_LANG`).
+
+## 7. Refactor the Development Environment
+
+Navigate to the **Development Environment** and apply the following changes to your scripts:
+
+### Core Environment Updates
+
+* **Update standard modules:** Ensure `melbis.php`, `melbis_inc_logic.php`, and other demonstration scripts are refreshed.
+* **Error Logging:** Place an empty `error.save` file in the site root to track errors (logs will be written to `_error_back.log` and `_error_front.log`). **CRITICAL:** Deny web access to these log files in `.htaccess`.
+* **Entry Point:** Delete `lazy.php`. You can now use `index.php` as a single entry point.
+
+### Code Adjustments
+
+* **Superglobals:** Replace legacy globals (`$gGet`, `$gPost`, `$gFiles`, `$gServer`) with native PHP superglobals (`$_GET`, `$_POST`, `$_FILES`, `$_SERVER`).
+* **Includes:** Replace `MELBIS_INC` with `require_once`.
+* **Global Variables:** Remove old globals and replace them with the new configuration constants:
+* `$gSitePath` → `MELBIS_PATH`
+* `$gUseCache` → `MELBIS_CACHE`
+* `$gTemplate` → `MELBIS_TEMPLATE`
+* `$gBuild` → `MELBIS_BUILD`
+
+
+* **IP Handling:** IPv6 addresses are now stored in a text field. Review your custom code and remove conversions like `INET_NTOA`, `INET_ATON`, `ip2long`, and `long2ip` where necessary.
+* **XML Module:** The parameter order has changed: `Xml($mFile, $mShopCharset = MELBIS_CHARSET, $mXMLCharset = 'UTF-8', $mPutTitle = true, $mStandAlone = false)`.
+
+### Updates to `index.php`
+
+* Remove `require_once('config.php');`.
+* Remove the legacy method `MELBIS()->ParseLazy()`.
+* Remove `$gSession`. Session variable access is now handled via the Parser. Retain `MELBIS()->DefineSession('MELBIS_SHOP');` and refactor dependent scripts accordingly.
+* Update parser variable order to the new syntax: `MELBIS()->Run($entry_point, $entry_param);`.
+
+### Parser & Logic Execution
+
+* The parser is now executed via `MELBIS()->` (defined in `melbis.php`). You may still use the global `$gParser` if you define it manually in your scripts.
+* **Namespaces:** Note the new namespaced class instantiations:
+* `$gDb = new \Melbis\MelbisShop\MySql('MELBIS_halt');`
+* `$gParser = new \Melbis\MelbisShop\Parser('MELBIS_halt', $gDb);`
+
+
+* **New Methods:** Utilize `MELBIS()->LanguageSet()` and `MELBIS()->TemplateSet()` for setting the language and template groups.
+* **Order Modules:** Calculation and order creation modules (e.g., `MELBIS_INC_LOGIC_order_calc`, `MELBIS_INC_LOGIC_order_edit`) now require the `UserID` to be passed as a separate variable (e.g., `...($mUserId, $mVersion)`). Previously, this was passed inside `$mVersion['user_id']`.
+* **Template Keys:** Update system keys in your templates:
+* `{PHPSESSID}` → `{PHP_SESS_ID}`
+* `{LASTMODIFY}` → `{LAST_MODIFY}`
+* *(Also verify: `{LANG}`, `{ROOT}`, `{BUILD}`, `{TEMPLATE}`, `{TIME_ZONE}`)*
+
+
+
+### Database Handling & Caching
+
+* **Table Locking:** Method parameters have changed. For `MELBIS()->SqlTableUnlock($mLine, $mTables)` and `MELBIS()->SqlTableLock($mLine, $mTables)`, you must now pass the call line and table names including the `{DBNICK}` prefix.
+* **APCu Requirement:** Table modification timestamps are now cached in APCu memory. Ensure the PHP APCu extension is installed and that PHP is running as an Apache module or FPM to avoid data loss. *(You can use the official [[apc.php script](https://github.com/krakjoe/apcu/blob/master/apc.php)](https://github.com/krakjoe/apcu/blob/master/apc.php) for monitoring).*
+* **Modification Tracking:** Standard methods (`SqlUpdate`, `SqlInsert`, `SqlDelete`) track changes automatically. If altering data via custom `MELBIS()->SqlQuery()` calls, you must manually log the changes using `MELBIS()->SqlTableChange($mLine, $mTables, $mCheckAffect = false)`.
+* Configure any necessary parameters for the **Trick** and **Smart** caching modules.
+* Rename module cache reset procedures: `MELBIS()->ResetModuleCache()` → `MELBIS()->UnitCacheReset()`.
+* **Automated Maintenance:** Enable automatic cache clearing with `MELBIS()->CacheClearAuto()`, or (highly recommended) set up a cron job using:
+* `MELBIS()->CacheSmartReset()`
+* `MELBIS()->CacheBaseClear()`
+* `MELBIS()->CacheTrickClear()`
+
+
+
+### Optional: InnoDB Migration
+
+If you wish to migrate your tables to the InnoDB format (which unlocks transaction methods like `SqlBegin`, `SqlCommit`, `SqlRollback`, and `SqlTransactionActive`), you can run the following automated script:
+
+```php
+// Require main logic unit
 require_once('units/melbis.php');
 
 $command = "SHOW TABLE STATUS";
 $store = MELBIS()->SqlSelect(__LINE__, $command);
-foreach ($store as $row)
-{
-    if ( $row['Engine'] != 'MyISAM' ) continue;
-    
-    $table = $row['Name'];    
-    if ( strpos($table, MELBIS_DB_NICK) === 0 ) 
-    {    
-        $table = substr($table, strlen(MELBIS_DB_NICK)); 
+
+foreach ($store as $row) {
+    // Skip non-MyISAM tables
+    if ($row['Engine'] != 'MyISAM') {
+        continue;
+    }
+
+    $table = $row['Name'];
+
+    // Check if the table matches the database prefix
+    if (strpos($table, MELBIS_DB_NICK) === 0) {
+        $table = substr($table, strlen(MELBIS_DB_NICK));
         $command = "ALTER TABLE {DBNICK}$table ENGINE = InnoDB";
         MELBIS()->SqlQuery(__LINE__, $command);
-    }    
+    }
 }
+
 ```
-- если Вы перевели таблицы в формат InnoDB, то Вам доступны методы парсера для работы с транзакциями: SqlBegin, SqlCommit, SqlRollback, SqlTransactionActive  
-- если Вы используете наш класс Xml, то в нем изменился порядок параметров: Xml($mFile, $mShopCharset = MELBIS_CHARSET, $mXMLCharset = 'UTF-8', $mPutTitle = true, $mStandAlone = false)
-- теперь используется текстовое поле для хранения ipv6, проверьте код, если надо то уберите INET_NTOA, INET_NTOA, ip2long, long2ip

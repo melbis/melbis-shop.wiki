@@ -56,7 +56,7 @@ ALTER TABLE {DBNICK}_oper ADD load_max_15 DECIMAL(10,2) DEFAULT '0' NOT NULL AFT
     - **ДОБАВИТЬ** Установка языка настроек **SERVER_SET_LANG**
 
 ### Зайти в "Среда разработки" и внести изменения:
-- рекомендуется обновить стандартные и демонстрационные скрипты-модули: **melbis_inc.php, melbis_inc_auth.php, melbis_inc_std.php** и т.д.
+- рекомендуется обновить стандартные и демонстрационные скрипты-модули: **melbis.php, melbis_inc_logic.php** и т.д.
 - заменить в своих скриптах глобальные переменные **$gGet, $gPost, $gFiles, $gServer на  $_GET, $_POST, $_FILES, $_SERVER**. 
 - заменить в своих скрипта новые названия констант конфигурации. 
 - заменить в своих скриптах **MELBIS_INC** на require_once
@@ -64,40 +64,34 @@ ALTER TABLE {DBNICK}_oper ADD load_max_15 DECIMAL(10,2) DEFAULT '0' NOT NULL AFT
 - скрипт **lazy.php** можно удалить теперь можно использовать единую точку входа - скрипт **index.php**
 - изменить в скрипте **index.php**:
   - удалить строку **require_once('config.php')**;
-  - удалить переменную **$gSession** (доступ к переменным сессии теперь через Parser), оставить просто **$gParser->DefineSession('MELBIS_SHOP');** Переписать соответствующие свои скрипты.
-  - изменить порядок переменных парсера согласно нового стиля: **$gParser->Run($entry_point, $entry_param);**
-  - удалить старый метод для lazy-скриптов: **$gParser->ParseLazy()**
-  - изменить новый вызов классов с учетом namespace:
-    - $gDb = new \Melbis\MelbisShop\MySql('MELBIS_INC_halt');
-    - $gParser = new \Melbis\MelbisShop\Parser('MELBIS_INC_halt', $gDb);
-  - обратить внимание на новые методы парсера установки языка и группы шаблонов: **$gParser->LanguageSet**  и  **$gParser->TemplateSet**
+  - теперь вызов парсера осуществляется через MELBIS()-> , это функция определяется в melbis.php, но Вы можете по-прежнему использовать в скриптах глобальную переменную $gParser определяя ее в своих скриптах самостоятельно.
+  - обратить внимание, что теперь вызов модулей калькуляции и создания заказа осуществляется с дополнительной переменной UserID, например: MELBIS_INC_LOGIC_order_calc($mUserId, $mVersion), MELBIS_INC_LOGIC_order_edit($mUserId, $mVersion), раньше это поле передавалось в $mVersion['user_id'], сейчас там сохраняется ID пользователя передаваемой версии заказа.
+  - удалить переменную **$gSession** (доступ к переменным сессии теперь через Parser), оставить просто **MELBIS()->DefineSession('MELBIS_SHOP');** Переписать соответствующие свои скрипты.
+  - изменить порядок переменных парсера согласно нового стиля: **MELBIS()->Run($entry_point, $entry_param);**
+  - удалить старый метод для lazy-скриптов: **MELBIS()->ParseLazy()**
+  - обратить внимание на новый вызов классов с учетом namespace:
+    - $gDb = new \Melbis\MelbisShop\MySql('MELBIS_halt');
+    - $gParser = new \Melbis\MelbisShop\Parser('MELBIS_halt', $gDb);
+  - обратить внимание на новые методы парсера установки языка и группы шаблонов: **MELBIS()->LanguageSet**  и  **MELBIS()->TemplateSet**
 - убрать глобальные переменные, они заменены на константы: $gSitePath = MELBIS_PATH, $gUseCache = MELBIS_CACHE, $gTemplate = MELBIS_TEMPLATE, $gBuild = MELBIS_BUILD
 - изменить старые и обновить новые системные ключи в шаблонах: **{LANG}, {ROOT}, {BUILD}, {TEMPLATE}, {TIME_ZONE}, {PHPSESSID} => {PHP_SESS_ID},{LASTMODIFY} => {LAST_MODIFY}**
 - при необходимости установить новые параметры модулей для системы кеширования **Trick** и **Smart**
-- включить автоматическую очистку кеша добавив **$gParser->CacheClearAuto()** или рекомендуется добавить крон-скрипт с очисткой кеша по расписанию, используя методы: **$gParser->CacheSmartReset(), $gParser->CacheBaseClear(), $gParser->CacheTrickClear()**
-- заменить название процедуры сброса кеша модуля: **$gParser->ResetModuleCache()** на **$gParser->UnitCacheReset()**
-- заменить параметры вызова методов парсера для работы с блокировками таблиц: **$gParser->SqlTableUnlock($mLine, $mTables)** и **$gParser->SqlTableLock($mLine, $mTables)**. Теперь необходимо указывать строку вызова, а также имя таблиц с четом префикса {DBNICK}
+- включить автоматическую очистку кеша добавив **MELBIS()->CacheClearAuto()** или рекомендуется добавить крон-скрипт с очисткой кеша по расписанию, используя методы: **MELBIS()->CacheSmartReset(), MELBIS()->CacheBaseClear(), MELBIS()->CacheTrickClear()**
+- заменить название процедуры сброса кеша модуля: **MELBIS()->ResetModuleCache()** на **MELBIS()->UnitCacheReset()**
+- заменить параметры вызова методов парсера для работы с блокировками таблиц: **MELBIS()->SqlTableUnlock($mLine, $mTables)** и **MELBIS()->SqlTableLock($mLine, $mTables)**. Теперь необходимо указывать строку вызова, а также имя таблиц с четом префикса {DBNICK}
 - обратить внимание на новую систему кешированию, когда время изменения таблиц фиксируются в APCu памяти:
    - если Вы не используете готовый docker-контейнер Melbis Shop, то проверьте, что у Вас установлено PHP расширение APCu. Причем обратите внимание, что сам PHP должен работать как модуль Apache или FPM, иначе данные буду теряться.
    - Вы можете скачать скрипт от разработчиков PHP для контроля и мониторинга APCu: https://github.com/krakjoe/apcu/blob/master/apc.php
    - при работе программы Melbis Shop с таблицами сервера время изменения таблиц фиксируется автоматически
-   - при вызове методов парсера: $gParser->SqlUpdate(), $gParser->SqlInsert() и $gParser->SqlDelete() изменения таблиц фиксируются автоматически
-   - если Вы производите изменение данных в сложных запросах через метод $gParser->SqlQuery, то эти изменения необходимо зафиксировать через вызов метода $gParser->SqlTableChange($mLine, $mTables, $mCheckAffect = false), последний параметр делает предварительную проверку на то, что данные были действительно изменены.
+   - при вызове методов парсера: MELBIS()->SqlUpdate(), MELBIS()->SqlInsert() и MELBIS()->SqlDelete() изменения таблиц фиксируются автоматически
+   - если Вы производите изменение данных в сложных запросах через метод MELBIS()->SqlQuery, то эти изменения необходимо зафиксировать через вызов метода MELBIS()->SqlTableChange($mLine, $mTables, $mCheckAffect = false), последний параметр делает предварительную проверку на то, что данные были действительно изменены.
 - если захотите Вы можете перевести таблицы на формат хранения данных InnoDB, это можно сделать автоматически через скрипт, например:
 ```
 // Require
-require_once('units/melbis_inc.php');
-
-// Connect to DataBase 
-$gDb = new \Melbis\MelbisShop\MySql('MELBIS_INC_halt');
-$gDb->Connect(__FILE__, __LINE__);
-
-// Create Parser
-$gParser = new \Melbis\MelbisShop\Parser('MELBIS_INC_halt', $gDb);
-
+require_once('units/melbis.php');
 
 $command = "SHOW TABLE STATUS";
-$store = $gParser->SqlSelect(__LINE__, $command);
+$store = MELBIS()->SqlSelect(__LINE__, $command);
 foreach ($store as $row)
 {
     if ( $row['Engine'] != 'MyISAM' ) continue;
@@ -107,11 +101,10 @@ foreach ($store as $row)
     {    
         $table = substr($table, strlen(MELBIS_DB_NICK)); 
         $command = "ALTER TABLE {DBNICK}$table ENGINE = InnoDB";
-        $gParser->SqlQuery(__LINE__, $command);
+        MELBIS()->SqlQuery(__LINE__, $command);
     }    
 }
 ```
 - если Вы перевели таблицы в формат InnoDB, то Вам доступны методы парсера для работы с транзакциями: SqlBegin, SqlCommit, SqlRollback, SqlTransactionActive  
 - если Вы используете наш класс Xml, то в нем изменился порядок параметров: Xml($mFile, $mShopCharset = MELBIS_CHARSET, $mXMLCharset = 'UTF-8', $mPutTitle = true, $mStandAlone = false)
 - теперь используется текстовое поле для хранения ipv6, проверьте код, если надо то уберите INET_NTOA, INET_NTOA, ip2long, long2ip
-- мультиязычность добавлено поле is_update, при желании его можно использовать для обновления перевода вместо crc 

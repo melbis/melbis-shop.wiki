@@ -64,6 +64,7 @@ ALTER TABLE {DBNICK}_oper ADD load_max_1 DECIMAL(10,2) DEFAULT '0' NOT NULL AFTE
 ALTER TABLE {DBNICK}_oper ADD load_max_5 DECIMAL(10,2) DEFAULT '0' NOT NULL AFTER load_max_1;
 ALTER TABLE {DBNICK}_oper ADD load_max_15 DECIMAL(10,2) DEFAULT '0' NOT NULL AFTER load_max_5;
 
+ALTER TABLE {DBNICK}_self_key_value ADD prefix CHAR(100) DEFAULT '' NOT NULL AFTER code;
 ```
 
 ## 6. Update Client Application Settings

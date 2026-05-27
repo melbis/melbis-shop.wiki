@@ -120,7 +120,10 @@ Navigate to the **Development Environment** and apply the following changes to y
 
 
 * **New Methods:** Utilize `MELBIS()->LanguageSet()` and `MELBIS()->TemplateSet()` for setting the language and template groups.
+* **New Methods:** Convenient configuration of cron tasks directly in the development environment: `MELBIS()->CronAdd()` and `MELBIS()->CronRun()`.
+* **Update Method:** `MELBIS()->DefineSelfVars(Prefix)` - now you can set a prefix for a custom constant loaded into the global `MELBIS()->gVars` array.
 * **Order Modules:** Calculation and order creation modules (e.g., `MELBIS_INC_LOGIC_order_calc`, `MELBIS_INC_LOGIC_order_edit`) now require the `UserID` to be passed as a separate variable (e.g., `...($mUserId, $mVersion)`). Previously, this was passed inside `$mVersion['user_id']`.
+* **Order Modules:** Added/changed call parameters for `MELBIS_INC_LOGIC_order_calc`, `MELBIS_INC_LOGIC_order_edit`, instead of sub-array '_', they are in the first-level array: `parameters`, `parent_version_id`, `order_id`, `order_version_id`, `order_code`, `order_date_time`
 * **Template Keys:** Update system keys in your templates:
 * `{PHPSESSID}` → `{PHP_SESS_ID}`
 * `{LASTMODIFY}` → `{LAST_MODIFY}`
@@ -139,6 +142,7 @@ Navigate to the **Development Environment** and apply the following changes to y
 * `MELBIS()->CacheSmartReset()`
 * `MELBIS()->CacheBaseClear()`
 * `MELBIS()->CacheTrickClear()`
+* `MELBIS()->CacheStaticClear()`
 
 
 

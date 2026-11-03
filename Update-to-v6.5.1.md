@@ -28,6 +28,10 @@ Also new in the configuration:
 
 ## 5. Execute Database Migrations
 
+**Irreversible data loss.** Some statements below drop columns together with their data. If you use any of these fields, move their values elsewhere first:
+
+* `provider`: `manager`, `phones`, `emails`, `store`, `serv_addr`, `serv_phone`
+
 Connect to your database and run the following SQL commands:
 
 ```sql

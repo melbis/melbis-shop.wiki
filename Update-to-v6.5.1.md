@@ -4,7 +4,7 @@ Ensure you have complete backups of your current scripts and database before pro
 
 ## 2. Install the New Client Application
 
-Download and install the latest version of the client application (build 515 or newer — the v6.5.1 server rejects older clients).
+Download and install the latest version of the client application.
 
 * The client runs on Windows 10 or newer.
 * v6.5.1 installs side by side with v6.5.0: separate folder, separate entry in Programs and Features, both versions stay operational.

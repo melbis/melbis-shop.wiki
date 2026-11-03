@@ -136,13 +136,13 @@ INSERT INTO {DBNICK}_generator (table_name, gen_value) VALUES ('tax_area_key_val
 INSERT INTO {DBNICK}_generator (table_name, gen_value) VALUES ('tax_area_key_set', 0);
 
 
--- Supplier stocks
+-- Supplier locations and linked brands
 CREATE TABLE {DBNICK}_provider_stock (
    id 		   INT UNSIGNED DEFAULT '0' NOT NULL,
    skey 	      CHAR(32) DEFAULT '' NOT NULL,
    provider_id 	INT UNSIGNED DEFAULT NULL,
    name 	      CHAR(255) DEFAULT '' NOT NULL,
-   kind_key 	CHAR(100) DEFAULT '' NOT NULL,
+   kind_key 	CHAR(100) DEFAULT 'kDefault' NOT NULL,
    pos 		   INT UNSIGNED DEFAULT '0' NOT NULL,
    PRIMARY KEY (id),
    KEY IDX1 (provider_id),
@@ -185,8 +185,8 @@ CREATE TABLE {DBNICK}_provider_stock_key_set (
 ) ENGINE = {ENGINE} DEFAULT CHARSET={CHARSET};
 
 CREATE TABLE {DBNICK}_store_stock (
-   id 		      BIGINT UNSIGNED DEFAULT '0' NOT NULL,
-   store_id 	   BIGINT UNSIGNED DEFAULT NULL,
+   id 		      INT UNSIGNED DEFAULT '0' NOT NULL,
+   store_id 	   INT UNSIGNED DEFAULT NULL,
    provider_stock_id INT UNSIGNED DEFAULT NULL,
    how 		      INT DEFAULT '0' NOT NULL,
    params 	      CHAR(255) DEFAULT '' NOT NULL,
@@ -195,13 +195,37 @@ CREATE TABLE {DBNICK}_store_stock (
    KEY IDX2 (provider_stock_id)
 ) ENGINE = {ENGINE} DEFAULT CHARSET={CHARSET};
 
+CREATE TABLE {DBNICK}_provider_brand (
+   id 		   INT UNSIGNED DEFAULT '0' NOT NULL,
+   provider_id 	INT UNSIGNED DEFAULT NULL,
+   brand_id 	INT UNSIGNED DEFAULT NULL,
+   params 	   CHAR(255) DEFAULT '' NOT NULL,
+   PRIMARY KEY (id),
+   KEY IDX1 (provider_id),
+   KEY IDX2 (brand_id)
+) ENGINE = {ENGINE} DEFAULT CHARSET={CHARSET};
+
 ALTER TABLE {DBNICK}_orders_store ADD store_stock_id INT UNSIGNED DEFAULT NULL AFTER store_provider_id;
+
+ALTER TABLE {DBNICK}_provider
+   DROP COLUMN manager,
+   DROP COLUMN phones,
+   DROP COLUMN emails,
+   DROP COLUMN store,
+   DROP COLUMN serv_addr,
+   DROP COLUMN serv_phone;
+
+UPDATE {DBNICK}_oper_table
+   SET fields_list = 'id,skey,group_id,name,pos'
+ WHERE server_table = 'provider'
+   AND local_table = 'cut_provider';
 
 INSERT INTO {DBNICK}_generator (table_name, gen_value) VALUES ('provider_stock', 0);
 INSERT INTO {DBNICK}_generator (table_name, gen_value) VALUES ('provider_stock_key', 0);
 INSERT INTO {DBNICK}_generator (table_name, gen_value) VALUES ('provider_stock_key_value', 0);
 INSERT INTO {DBNICK}_generator (table_name, gen_value) VALUES ('provider_stock_key_set', 0);
 INSERT INTO {DBNICK}_generator (table_name, gen_value) VALUES ('store_stock', 0);
+INSERT INTO {DBNICK}_generator (table_name, gen_value) VALUES ('provider_brand', 0);
 
 
 -- Key-value dictionaries for users, groups, parameters, promo blocks and filters
@@ -563,9 +587,12 @@ Lines marked `ADD`, `MOVE` or `RENAME` are the changes to make; unmarked lines a
             * **ADD:** `provider_stock_key cut_provider_stock_key *`
             * **ADD:** `provider_stock_key_value cut_provider_stock_key_value *`
             * **ADD:** `provider_stock_key_set provider_stock_key_set *`
+            * **ADD:** `provider_brand provider_brand *`
+            * **ADD:** `brand cut_brand id,skey,name,kind_key,params,seo_code,pos`
         * Save (`PUT_PROVIDER`)
             * **ADD:** `provider_stock provider_stock *`
             * **ADD:** `provider_stock_key_set provider_stock_key_set *`
+            * **ADD:** `provider_brand provider_brand *`
     * Orders
         * Refresh Settings (`GET_ORDER_RELATIVE`)
             * **ADD:** `provider_stock cut_provider_stock *`
@@ -758,7 +785,7 @@ Open **Development -> Settings Registry**, press **Ctrl+S** to switch into edit 
             * **ADD:** Type (`PARAM_VALUE_KIND_KEY`)
                 * **ADD:** `kDefault` — Default
     * Suppliers
-        * **ADD:** Stocks
+        * **ADD:** Locations
             * **ADD:** Type (`PROVIDER_STOCK_KIND_KEY`)
                 * **ADD:** `kDefault` — Default
     * **ADD:** Taxes

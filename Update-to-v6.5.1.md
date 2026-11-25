@@ -676,6 +676,34 @@ ALTER TABLE {DBNICK}_field ADD order_skip TINYINT UNSIGNED DEFAULT '0' NOT NULL 
 ALTER TABLE {DBNICK}_field_value ADD use_default TINYINT UNSIGNED DEFAULT '0' NOT NULL AFTER kind_key;
 
 
+-- Hidden order options and customer fields: kept in the order, not shown in the client
+ALTER TABLE {DBNICK}_order_option ADD is_hidden TINYINT UNSIGNED DEFAULT '0' NOT NULL AFTER custom_sum;
+ALTER TABLE {DBNICK}_order_store_option ADD is_hidden TINYINT UNSIGNED DEFAULT '0' NOT NULL AFTER custom_sum;
+ALTER TABLE {DBNICK}_field ADD is_hidden TINYINT UNSIGNED DEFAULT '0' NOT NULL AFTER order_skip;
+
+
+-- Built-in modules and custom filters: placement by key instead of a list number
+ALTER TABLE {DBNICK}_web_inside MODIFY place CHAR(32) DEFAULT 'store' NOT NULL;
+UPDATE {DBNICK}_web_inside SET place = CASE place
+    WHEN '0' THEN 'store'
+    WHEN '1' THEN 'order'
+    WHEN '2' THEN 'client'
+    WHEN '3' THEN 'schedule'
+    WHEN '4' THEN 'trans'
+    WHEN '5' THEN 'hidden'
+    ELSE place END;
+
+ALTER TABLE {DBNICK}_user_filter MODIFY place CHAR(32) DEFAULT 'store' NOT NULL;
+UPDATE {DBNICK}_user_filter SET place = CASE place
+    WHEN '0' THEN 'store'
+    WHEN '1' THEN 'order'
+    WHEN '2' THEN 'client'
+    WHEN '3' THEN 'store_price'
+    WHEN '4' THEN 'store_frame'
+    WHEN '5' THEN 'store_browse'
+    ELSE place END;
+
+
 -- Settings registry: value formatting, kDefault as the default of type fields
 ALTER TABLE {DBNICK}_key_value ADD format_xml MEDIUMTEXT DEFAULT ('') NOT NULL AFTER value_txt;
 

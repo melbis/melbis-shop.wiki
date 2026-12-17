@@ -617,7 +617,8 @@ CREATE TABLE {DBNICK}_user_event (
    for_groups	TEXT DEFAULT ('') NOT NULL,
    date_time	DATETIME DEFAULT '2000-01-01 00:00:00' NOT NULL,
    PRIMARY KEY (id),
-   KEY IDX1 (date_time)
+   KEY IDX1 (date_time),
+   KEY IDX2 (key_name, state)
 ) ENGINE = {ENGINE} DEFAULT CHARSET={CHARSET};
 
 ALTER TABLE {DBNICK}_oper
@@ -702,6 +703,10 @@ UPDATE {DBNICK}_user_filter SET place = CASE place
     WHEN '4' THEN 'store_frame'
     WHEN '5' THEN 'store_browse'
     ELSE place END;
+
+
+-- Translation origins: index on the update flag
+ALTER TABLE {DBNICK}_trans_origin ADD INDEX IDX4 (is_update);
 
 
 -- Settings registry: value formatting, kDefault as the default of type fields
